@@ -1,0 +1,23 @@
+---
+title: "ICMA 12-1-2026"
+author: "Rex Harvilla"
+date: "2026-12-01"
+output: html_document
+---
+
+```{r}
+library(shiny)
+library(tidyverse)
+library(plotly)
+library(palmerpenguins)
+library(nycflights13)
+```
+
+```{r}
+cars <- mtcars |> 
+  ggplot(aes(x=wt, y=mpg, color=vs)) +
+  geom_point() 
+
+ggplotly(cars, tooltip = c("x","y"))
+
+```
