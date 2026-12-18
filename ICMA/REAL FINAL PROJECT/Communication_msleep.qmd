@@ -1,0 +1,115 @@
+---
+title: "What is The Primary Driver of Mammalian Sleep?"
+author: "Rex Harvilla"
+output:
+  html_document:
+    df_print: paged
+echo: false
+message: false
+warning: false
+---
+
+```{r}
+library(tidyverse)
+library(ggplot2)
+data("msleep")
+```
+
+## Data Overview
+
+The dataset msleep include 83 observations that track 11 variables. This study was conducted by V.M. Savage and G.B. West in their paper "*A Quantitative, Theoretical Framework for Understanding Mammalian Sleep*" published in the "**Proceedings of the National Academy of Sciences**, 104(3):1051-1056, 2007".
+
+```{r}
+# loading in the dataset
+data("msleep")
+```
+
+```{r}
+# Plot 1: Total Daily Sleep by Diet Type
+d1 <- msleep |> 
+  filter(!is.na(vore)) |> 
+  ggplot(aes(x = vore, y = sleep_total, fill = vore)) +
+  geom_boxplot(alpha = 1) +
+  geom_jitter(width = 0.2, alpha = 0.6) +
+  labs(
+    title = "Total Daily Sleep by Diet Type",
+    x = "Dietary Strategy (vore)",
+    y = "Total Sleep (Hours / Day)"
+  ) +
+  theme_bw()
+```
+
+```{r}
+# Plot 2: REM Sleep Scaling Linearly with Total Sleep (Animals that sleep more tend to get more REM Sleep)
+d2 <- msleep |> 
+  filter(!is.na(vore), !is.na(sleep_rem)) |> 
+  ggplot(aes(x = sleep_total, y = sleep_rem, color = vore)) +
+  geom_point(size = 3, alpha = 0.8) +
+  geom_smooth(method = "lm", color = "black", linetype = "dashed") +
+  labs(
+    title = "REM Sleep Scales Linearly with Total Sleep",
+    x = "Total Sleep (Hours)",
+    y = "REM Sleep (Hours)",
+    color = "Diet"
+  ) +
+  theme_bw()
+
+# Histogram of total sleep hours distributed
+h1 <- ggplot(msleep, aes(x=sleep_total)) +
+  geom_histogram(bins = 15, fill = "steelblue", color = "white") +
+  labs(title = "Distribution of total sleep", x = "Total Sleep (Hours/Day)", y = "Count") +
+  theme_bw()
+```
+
+```{r}
+# Plot 3: Larger Mammals Tend To Sleep Less (Sleep amount scales negatively with animal weight)
+d3 <- msleep |> 
+  filter(!is.na(bodywt), !is.na(sleep_total)) |> 
+  ggplot(aes(x = bodywt, y = sleep_total)) +
+  geom_point(aes(color = vore), size = 3, alpha = 0.8) +
+  geom_smooth(method = "lm", color = "black", linetype = "dashed") +
+  scale_x_log10() +
+  labs(
+    title = "Larger Mammals Tend to Sleep Less",
+    x = "Body Weight (kg, log10 scale)",
+    y = "Total Sleep (Hours)",
+    color = "Diet"
+  ) +
+  theme_bw()
+
+h2 <- ggplot(msleep, aes(x=bodywt)) +
+  geom_histogram(bins=15, fill="steelblue", color="white") +
+  scale_x_log10() +
+  labs(title="Distribution of Body Weight (log10)", x="Body Weight (kg, log10)", y = "Count")+
+  theme_bw()
+```
+
+## Variables Relationships
+
+```{r}
+d1
+```
+
+Plot 1
+
+We see in this first plot the amount of total sleep for each animal grouped by dietary type (vore). Insectivores (insecti) sleep the most, with a mean of 14.9 hours/day. Carnivores (carni), Omnivores (omni), and Herbivores (herbi) have similar means with 10.4 hours/day, 10.9 hours/day, and 9.5 hours/day respectively. While insectivores have the highest mean, the have a very small population (n=5) compared to the other groups. While this data could show a relationship between dietary type and total sleep, more exploration is needed.
+
+```{r}
+d2
+```
+
+Plot 2
+
+In this plot I analyzed the relationship between the amount of total sleep (sleep_total) and REM sleep (sleep_REM) an animal gets, across dietary groups (vore). During REM sleep, an animal is in a deep stage of sleep during which they are the least aware of their surroundings. I wanted to see if perhaps some diets may sleep more overall but get proportionally less REM sleep when compared to others. However, we can see from the data that there is a positive correlation between total sleep and REM sleep regardless of dietary type. This suggests that diet does not dictate how much total REM sleep an animal gets.
+
+```{r}
+d3
+```
+
+Plot 3
+
+In this plot I wanted to explore if body weight (bodywt) is a stronger driver for total sleep than diet (vore). I used a log10 scale for body weight so that all mammals could fit onto the graph. We can see there is a negative correlation between total sleep and body size, with larger mammals sleeping significantly less than smaller ones.
+
+## Conclusion
+
+My initial hypothesis was that diet was the most significant driver of an animals total sleep. I thought that animals which get most of their food from plant sources, such as herbivores, would sleep less since they would need to spend more time searching for food and eating because plants have typically less energy-density than meat. However, I discovered that diet was not a significant determinant of an animals total sleep. However, I found that body weight is a significant determinant of an animals total sleep, with a strong negative correlation between how much an animal weight and their total amount of sleep.
