@@ -1,8 +1,9 @@
 ---
-title: "Assingment 4"
-author: "Rex Harvilla"
+title: "Assignment 4"
+author: "Student"
 date: "`r Sys.Date()`"
-output: html_document
+output: revealjs::revealjs_presentation
+
 ---
 
 ```{r setup, include=FALSE}
@@ -12,3 +13,48 @@ library(tidyverse)
 data("barroso2021")
 ```
 
+```{r, include=FALSE}
+sum(is.na(barroso2021))
+table(barroso2021$grade)
+table(barroso2021$low_ability)
+summary(barroso2021$yi)
+```
+
+```{r prep, include=FALSE}
+barroso_clean <- mutate(
+  barroso2021,
+  grade = factor(
+    grade,
+    levels = 1:6,
+    labels = c("1st-2nd", "3rd-5th", "6th-8th", "9th-12th", "Postsecondary", "Adults")
+  ),
+  low_ability = factor(
+    low_ability,
+    levels = c(1, 2),
+    labels = c("Low Math Ability", "Typical Ability")
+  )
+)
+```
+
+## Overview 
+This data looks at the barroso2021 dataset exploring math anxiety and acheivement across grade level and low math ability. There are 747 affect sizes with an overall mean of -0.25.
+
+## Results
+
+```{r}
+#| echo: false
+
+ggplot(barroso_clean, aes(x = grade, y = yi, fill = low_ability)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_boxplot() +
+  scale_fill_manual(values = c("blue", "coral")) +
+  labs(
+    title = "Math Anxiety vs. Achievement by Grade and Math Ability",
+    x = "Grade Level",
+    y = "Effect Size",
+    fill = "Group"
+  )
+```
+
+## Takeaway
+Almost all affect sizes are below 0 indicating that higher math anxiety is linked to lower math acheivement. For students with typical math ability, the negative correlation is consistent across all grade levels. The low math ability studies shows up only the 3rd to 5th grade and postsecondary groups. For future studies, exploring low math ability of the neglected grade groups would be useful.
